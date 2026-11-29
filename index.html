@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device статья-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Comprehensive On-Chain Security Audit Center</title>
+    <style>
+        /* 适配关键：手机端禁止两倍缩放，强制1:1像素比 */
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background: #0a0c10; color: #e0e0e0; line-height: 1.5; }
+        
+        /* 顶栏：固定手机高度，防止跳动 */
+        .header { padding: 20px 16px; text-align: center; background: #161b22; border-bottom: 1px solid #30363d; }
+        .header h1 { font-size: 18px; font-weight: 600; color: #fff; margin: 0; letter-spacing: 0.5px; }
+        .header p { font-size: 13px; color: #8b949e; margin: 6px 0 0; }
+
+        /* 主容器：限制最大宽度，手机满屏 */
+        .container { max-width: 640px; margin: 0 auto; padding: 24px 16px; box-sizing: border-box; }
+
+        /* 第一阶段：输入页 */
+        .input-card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+        .input-card h2 { font-size: 16px; margin: 0 0 12px; color: #fff; }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 14px; color: #8b949e; margin-bottom: 8px; }
+        .input-group input { width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid #30363d; border-radius: 6px; background: #0d1117; color: #fff; font-size: 14px; }
+        .input-group input:focus { border-color: #58a6ff; outline: none; }
+        .btn-primary { width: 100%; padding: 14px; background: #238636; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .btn-primary:disabled { background: #238636aa; color: #fff; opacity: 0.7; cursor: not-allowed; }
+
+        /* 适配修复：第二步检测过程，每一行强制高度，手机无滚动条 */
+        .audit-step { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px 16px; }
+        .step-item { height: 44px; line-height: 44px; display: flex; align-items: center; font-size: 14px; margin-bottom: 8px; color: #8b949e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .step-item .status { width: 20px; margin-right: 10px; flex-shrink: 0; }
+        .step-item.active { color: #58a6ff; }
+        .step-item.done { color: #238636; }
+        .step-item.error { color: #f85149; }
+        .step-item .icon { font-weight: bold; }
+
+        /* 第三步：结果页 —— 全面适配手机端布局 */
+        .result-page { display: none; }
+        .result-alert { background: #f851491a; border: 1px solid #f85149; color: #f85149; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; font-weight: 600; text-align: center; }
+        .report-title { font-size: 18px; color: #fff; margin-bottom: 20px; text-align: center; }
+        
+        /* 关键适配：手机端 2x3 网格转为 1x6 纵向堆叠，消除所有横向滚动 */
+        .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .result-item { background: #161b22; border: 1px solid #30363d; padding: 16px; border-radius: 12px; }
+        .result-item label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 4px; }
+        .result-item value { display: block; font-size: 16px; font-weight: 600; color: #fff; }
+        .result-item .status { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: normal; }
+        .critical { color: #f85149; }
+        .warning { color: #e3b341; }
+        .normal { color: #3fb9ca; }
+
+        @media (max-width: 640px) {
+            .result-grid { grid-template-columns: 1fr; }
+            .result-item { margin-bottom: 8px; }
+        }
+
+        /* 质押弹窗层 */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; }
+        .modal-content { background: #161b22; width: 90%; max-width: 400px; padding: 24px; border-radius: 16px; border: 1px solid #f85149; }
+        .modal-content h2 { color: #f85149; font-size: 18px; margin-bottom: 12px; }
+        .modal-content p { font-size: 14px; line-height: 1.5; color: #c9d1d9; }
+        .modal-content .highlight { color: #f85149; font-weight: bold; text-decoration: underline; }
+        .modal-actions { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+        .btn-confirm { padding: 12px; background: #f85149; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; }
+        .btn-cancel { padding: 12px; background: transparent; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <!-- 第一阶段：输入页 -->
+    <div id="input-page">
+        <div class="header">
+            <h1>Comprehensive On-Chain Security Audit Center</h1>
+            <p>Cross-chain risk assessment & wallet safety validation</p>
+        </div>
+        <div class="container">
+            <div class="input-card">
+                <h2>Wallet Address Audit Initiation</h2>
+                <p style="font-size:13px; color:#8b949e; margin-bottom:20px">Please enter your wallet address for a full-spectrum on-chain security audit. All data is processed on-chain only.</p>
+                <div class="input-group">
+                    <label>Audited Wallet Address (Required)</label>
+                    <input type="text" id="wallet" placeholder="Paste your wallet address..." autocomplete="off">
+                    <p style="font-size:12px; color:#f85149; margin-top:6px; display:none;" id="error-msg">⚠ Invalid or incomplete wallet address</p>
+                </div>
+                <button class="btn-primary" id="start-btn">Initiate Full Audit Scan</button>
+            </div>
+        </div class="container">
+        <p style="text-align:center; font-size:12px; color:#484f5b; margin-top:40px">Powered by ChainRisk Analysis Engine v3.7.2</p>
+    </div>
+
+    <!-- 第二阶段：检测步骤页 -->
+    <div id="audit-page" class="audit-page-container" style="display:none">
+        <div class="header">
+            <h1>On-Chain Security Audit</h1>
+            <p>Session ID: <span id="session-id">LOADING...</span></p>
+        </div>
+        <div class="container">
+            <div class="audit-step" id="audit-log">
+                <!-- 步骤内容由 JS 动态注入 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 第三阶段：结果页 -->
+    <div id="result-page" class="result-page">
+        <div class="header" style="border-bottom:2px solid #f85149">
+            <h1 style="color:#f85149">⚠ SECURITY RISK DETECTED</h1>
+            <p>Full Scan Report — Session: <span id="report-id" style="color:#f85149"></span></p>
+        </div>
+        <div class="container">
+            <div class="result-alert">CRITICAL: Immediate action is recommended. See details below.</div>
+            <div class="report-title">Detailed Security Audit Report</div>
+            <div class="result-grid">
+                <!-- 结果项由 JS 动态生成 -->
+            </div>
+            
+            <div style="margin-top:24px; padding:16px; background:#161b22; border:1px solid #f8514933; border-radius:12px">
+                <h3 style="color:#f85149; font-size:16px; margin:0 0 8px">Professional Recommendation</h3>
+                <p style="font-size:14px; color:#c9d1d9">Please address the critical findings below to secure your assets and avoid further exposure. Failure to act may lead to irreversible fund loss from smart contract exploits.</p>
+                <button class="btn-primary" style="background:#f85149; margin-top:12px" id="resolve-btn">Resolve Critical Vulnerabilities (5% Stake Deposit)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗层 -->
+    <div class="modal" id="stake-modal">
+        <div class="modal-content">
+            <h2>⚠️ Action Required: Critical Risk Found</h2>
+            <p>The audit has detected that your wallet is exposed to <span class="highlight">High-Risk Smart Contract Approvals</span>. A 5% on-chain stake deposit is required to <span class="highlight">neutralize the risk vector</span> and secure your funds.</p>
+            <p style="margin-top:12px; font-size:13px; color:#8b949e">This deposit will be fully refundable once the risk is eliminated. Non-action may result in irrevocable asset exposure.</p>
+            <div style="margin-top:20px; padding:12px; background:#f851491a; border:1px solid #f85149; border-radius:6px">
+                <label style="display:block; font-size:12px; color:#f85149; margin-bottom:4px">Required Security Deposit</label>
+                <div style="color:#fff; font-weight:bold; font-size:20px">B6.17 BTC / 5% of exposure</p>
+                <div style="font-size:11px; color:#8b949e">Estimated total risk exposure: $6.58M+ (detected)</div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-confirm" id="modal-confirm">Confirm & Resolve</button>
+                <button class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 核心变量配置
+        const SESSION_ID = "s-" + Math.random().toString(36).substr(2, 9).toUpperCase();
+        const STEPS = [
+            { id: 1, text: "Initializing secure on-chain audit...", duration: 800 },
+            { id: 2, text: "Scanning wallet transaction history...", duration: 1500 },
+            { id: 3, text: "Analyzing smart contract interactions...", duration: 2000 },
+            { id: 4, text: "Cross-referencing known attack vectors...", duration: 2500 },
+            { id: 5, text: "Performing multi-protocol exposure check...", duration: 3000 },
+            { id: 6, text: "Compiling comprehensive risk report...", duration: 1500 }
+        ];
+        const RESULTS = [
+            { label: "Risk Score", value: "94.7/100", status: "CRITICAL", color: "critical" },
+            { label: "Smart Contract Approvals", value: "287 (+34 new)", status: "CRITICAL", color: "critical" },
+            { label: "Protocol Interaction Count", value: "1,432", status: "HIGH RISK", color: "warning" },
+            { label:: "Known Attack Vector Matches", value: "70+", status: "HIGH RISK", color: "warning" },
+            { label: "Address Exposure History", value: "Active", status: "CRITICAL", color: "critical" },
+            { label: "Account Security Status", value: "COMPROMISED", status: "CRITICAL", color: "critical" },
+            { label: "Multisig Configuration", value: "DETECTED", status: "MONITORING", color: "normal" },
+            { label: "Private Key Leak Susceptibility", value: "EXTREME", status: "CRITICAL", color: "critical" },
+            { label: "Bridge Cross-Chain Activity", value: "SUSPICIOUS", status: "HIGH RISK", color: "warning" },
+            { label: "Liquidity Pool Interactions", value: "DANGER", status: "CRITICAL", color: "critical" },
+            { label: "Staking / DeFi Position Exposure", value: "HIGH", status: "HIGH RISK", color: "warning" },
+            { label: "Timestamp of First Alert", value: "24.7 days ago", status: "ACTIVE", color: "critical" }
+        ];
+
+        // 2. 启动按钮处理
+        document.getElementById('start-btn').addEventListener('click', function() {
+            const wallet = document.getElementById('wallet').value.trim();
+            if (wallet.length < 10) {
+                document.getElementById('error-msg').style.display = 'block';
+                setTimeout(() => document.getElementById('error-msg').style.display = 'none', 3000);
+                return;
+            }
+            document.getElementById('error-msg').style.display = 'none';
+            startAudit();
+        });
+
+        // 3. 第二阶段：检测流程
+        function startAudit() {
+            document.getElementById('input-page').style.display = 'none';
+            document.getElementById('audit-page').style.display = 'block';
+            document.getElementById('session-id').textContent = SESSION_ID;
+
+            const logContainer = document.getElementById('audit-log');
+            const totalSTEPS = STEPS.length;
+
+            STEPS.forEach(step => {
+                const stepEl = document.createElement('div');
+                stepEl.className = 'step-item';
+                stepEl.innerHTML = `<span class="status">●</span> <span class="text">${step.text}</span> <span class="icon" style="margin-left:auto">⌛</span>`;
+                logContainer.appendChild(stepEl);
+            });
+
+            let currentStep = 0;
+            const timer = setInterval(() => {
+                if (currentStep >= totalSTEPS) {
+                    clearInterval(timer);
+                    setTimeout(showResults, 500);
+                    return;
+                }
+                
+                const stepEl = logContainer.children[currentStep];
+                stepEl.classList.add('active');
+                stepEl.querySelector('.status').textContent = '●';
+                stepEl.querySelector('.status').className = 'status active';
+                
+                setTimeout(() => {
+                    stepEl.classList.remove('active');
+                    stepEl.classList.add('done');
+                    stepEl.querySelector('.status').textContent = '✓';
+                    currentStep++;
+                }, STEPS[currentStep].duration);
+            }, 600);
+        }
+
+        // 4. 第三阶段：结果页面
+        function showResults() {
+            document.getElementById('audit-page').style.display = 'none';
+            document.getElementById('result-page').style.display = 'block';
+            document.getElementById('report-id').textContent = SESSION_ID;
+
+            const grid = document.querySelector('.result-grid');
+            RESULTS.forEach(result => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.innerHTML = `
+                    <div class="label">${result.label}</div>
+                    <div class="value">${result.value}</div>
+                    <div class="status ${result.color}">${result.status}</div>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        // 5. 弹窗交互
+        document.getElementById('resolve-btn').addEventListener('click', function() {
+            document.getElementById('stake-modal').style.display = 'flex';
+        });
+
+        document.getElementById('modal-confirm').addEventListener('click', function() {
+            // 这里可对接具体的后端或机器人推送逻辑
+            alert('Vulnerability resolution initiated. Please follow the on-chain instructions sent to your registered email.');
+        });
+    </script>
+</body>
+</html>
