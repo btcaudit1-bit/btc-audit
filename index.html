@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>On-Chain Security Audit</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 0; background: #0a0c10; color: #e0e0e0; font-size: 14px; }
+        .header { padding: 20px 16px; text-align: center; background: #161b22; border-bottom: 1px solid #30363d; }
+        .container { padding: 20px 16px; box-sizing: border-box; }
+        
+        /* 输入页 */
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; }
+        input { width: 100%; padding: 12px; box-sizing: border-box; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 6px; margin: 10px 0; }
+        button { width: 100%; padding: 14px; background: #238636; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        
+        /* 检测页：修复手机适配关键 */
+        .step { height: 40px; line-height: 40px; margin-bottom: 8px; color: #8b949e; font-size: 13px; white-space: nowrap; overflow: hidden; }
+        .step.active { color: #58a6ff; }
+        .step.done { color: #238636; }
+        
+        /* 结果页：修复手机适配关键 */
+        .result-row { display: flex; flex-direction: column; background: #161b22; border: 1px solid #30363d; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+        .result-row label { font-size: 12px; color: #8b949e; }
+        .result-row .value { font-size: 16px; font-weight: bold; color: #fff; }
+        .critical { color: #f85149; }
+        
+        /* 弹窗 */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; align-items: center; justify-content: center; }
+        .modal-content { background: #161b22; width: 85%; padding: 20px; border-radius: 12px; border: 1px solid #f85149; }
+        .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div id="page1">
+        <div class="header"><h1>On-Chain Security Audit</h1></div>
+        <div class="container">
+            <div class="card">
+                <label>Wallet Address</label>
+                <input type="text" id="wallet" placeholder="0x...">
+                <button onclick="start()">Audit Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page2" style="display:none">
+        <div class="header"><h1>Audit in Progress</h1></div>
+        <div class="container" id="steps"></div>
+    </div>
+
+    <div id="page3" style="display:none">
+        <div class="header" style="background:#f851491a; color:#f85149"><h1>⚠️ CRITICAL RISK DETECTED</h1></div>
+        <div class="container">
+            <div id="results"></div>
+            <button onclick="showModal()" style="background:#f85149; margin-top:20px">Resolve Now</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h2 style="color:#f85149">Critical Risk Found</h2>
+            <p>Your wallet has been exposed to high-risk smart contract approvals. A 5% security deposit is required to neutralize the risk.</p>
+            <div style="background:#f851491a; padding:10px; border-radius:6px; border:1px solid #f85149">
+                <div style="font-size:12px">Deposit Required</div>
+                <div style="font-size:20px; font-weight:bold">B6.17 BTC</div>
+            </div>
+            <div class="modal-actions">
+                <button onclick="alert('Instructions sent to your email.')">Confirm</button>
+                <button onclick="document.getElementById('modal').style.display='none'" style="background:transparent; border:1px solid #30363d">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const steps = [
+            "Initializing secure audit...",
+            "Scanning transaction history...",
+            "Analyzing contract interactions...",
+            "Cross-referencing attack vectors...",
+            "Performing exposure check...",
+            "Compiling risk report..."
+        ];
+        const results = [
+            { label: "Risk Score", value: "94.7/100", status: "CRITICAL" },
+            { label: "Contract Approvals", value: "287", status: "HIGH RISK" },
+            { label: "Account Status", value: "COMPROMISED", status: "CRITICAL" }
+        ];
+
+        function start() {
+            if(document.getElementById('wallet').value.length < 10) return alert("Invalid address");
+            document.getElementById('page1').style.display = 'none';
+            document.getElementById('page2').style.display = 'block';
+            const container = document.getElementById('steps');
+            steps.forEach((text, i) => {
+                container.innerHTML += `<div class="step" id="s${i}">● ${text}</div>`;
+            });
+            let current = 0;
+            const interval = setInterval(() => {
+                if(current >= steps.length) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        document.getElementById('page2').style.display = 'none';
+                        document.getElementById('page3').style.display = 'block';
+                        document.getElementById('results').innerHTML = results.map(r => 
+                            `<div class="result-row"><label>${r.label}</label><div class="value ${r.status === 'CRITICAL' ? 'critical' : ''}">${r.value}</div><div style="font-size:11px">${r.status}</div></div>`
+                        ).join('');
+                    }, 500);
+                    return;
+                }
+                const el = document.getElementById('s'+current);
+                el.classList.add('active');
+                setTimeout(() => {
+                    el.classList.remove('active');
+                    el.classList.add('done');
+                    el.innerHTML = el.innerHTML.replace('●', '✓');
+                    current++;
+                }, 800);
+            }, 600);
+        }
+
+        function showModal() { document.getElementById('modal').style.display = 'flex'; }
+    </script>
+</body>
+</html>
